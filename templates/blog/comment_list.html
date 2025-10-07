@@ -1,0 +1,15 @@
+{% block comment %}
+{% load humanize %}
+{% load static %}
+
+{% for comment in comments %}
+<div class="border p-2 mb-2 rounded bg-light">
+    <strong>{{ comment.user.username }}</strong>
+    <p class="mb-1">{{ comment.comment }}</p>
+    <small class="text-muted">{{ comment.created_at|naturaltime }}</small>
+</div>
+{% empty %}
+<p class="text-muted">No comments yet.</p>
+{% endfor %}
+
+{% endblock %}

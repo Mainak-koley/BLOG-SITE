@@ -1,0 +1,374 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="{{ csrf_token }}">
+
+    <title>Blog site</title>
+
+    <!-- ✅ Bootstrap CSS v4.6.2 (your version) -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css"
+        integrity="sha512-Evv84Mr4kqVGRNSgIGL/F/aIDqQb7xQ2vcrdIwxfjThSH8CSR7PBEakCr51Ck+w+/U6swU2Im1vVX0SVk9ABhg=="
+        crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet"
+        integrity="sha384-EVSTQN3/azprG1Anm3QDgpJLIm9Nao0Yz1ztcQTwFspd3yD65VohhpuuCOmLASjC" crossorigin="anonymous">
+    <link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/toastify-js/src/toastify.min.css">
+    <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/toastify-js"></script>
+
+
+    <!-- ✅ Custom Short CSS -->
+    <style>
+        /* 💡 Navbar background updated to deep gradient */
+        .navbar {
+            background: linear-gradient(to right, #1a1a40, #004e92);
+        }
+
+        .navbar-brand,
+        .nav-link {
+            color: white !important;
+            font-weight: 500;
+        }
+
+        /* 💡 Main background and card improvements */
+        body {
+            background-color: #3b3b3b;
+            font-family: 'Segoe UI', sans-serif;
+        }
+
+        .card {
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+        }
+
+        .card-img-top {
+            height: 100%;
+            width: 100%;
+            object-fit: cover;
+        }
+
+        .card-title {
+            font-weight: 600;
+        }
+
+        footer {
+            background: #1a1a40;
+            color: white;
+            text-align: center;
+            padding: 15px 0;
+            margin-top: 60px;
+        }
+
+        .offcanvas-bottom {
+            height: 80% !important;
+        }
+
+        #comment_list {
+            flex-grow: 1;
+            overflow-y: auto;
+            padding: 10px;
+            background-color: #f8f9fa;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Rename from .comment → .comment-box to avoid class conflicts */
+        .comment-box {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px;
+            border-top: 1px solid #ddd;
+            background-color: #ffffff;
+        }
+
+        .comment-box input[type='text'] {
+            border-radius: 15px;
+            width: 90%;
+            padding: 8px 12px;
+            border: 1px solid #ccc;
+            outline: none;
+        }
+
+        .comment-box button {
+            width: 10%;
+            min-width: 50px;
+            height: 38px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- ✅ Your Original Bootstrap Navbar with new color -->
+    <nav class="navbar navbar-expand-lg navbar-light">
+        <a class="navbar-brand text-white" href="#">Navbar</a>
+        <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarSupportedContent"
+            aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <div class="collapse navbar-collapse" id="navbarSupportedContent">
+            <ul class="navbar-nav mr-auto">
+                <li class="nav-item active">
+                    <a class="nav-link text-white" href="#">Home <span class="sr-only">(current)</span></a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link text-white" href="#">Link</a>
+                </li>
+                {% if user.is_authenticated %}
+                <li class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle text-white" href="#" id="userDropdown" role="button"
+                        data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                        👤 {{ user.username }}
+                    </a>
+                    <div class="dropdown-menu" aria-labelledby="userDropdown">
+                        <form id="logout-form" method="POST" action="{% url 'logout' %}">
+                            {% csrf_token %}
+                            <button class="dropdown-item text-danger" type="submit"
+                                style="background: none; border: none; padding: 0; color: red;">
+                                Logout</button>
+                        </form>
+
+                    </div>
+                </li> 
+                <li class="nav-item">
+                    <a class="nav-link text-white" href="{% url 'create_form' %}">Create</a>
+                </li>
+                {% else %}
+                <li class="nav-item">
+                    <a class="nav-link text-white" href="{% url 'register' %}">Register</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link text-white" href="{% url 'login' %}">Login</a>
+                </li>
+                {% endif %}
+
+
+                <li class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle text-white" href="#" id="navbarDropdown" role="button"
+                        data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                        Dropdown
+                    </a>
+                    <div class="dropdown-menu" aria-labelledby="navbarDropdown">
+                        <a class="dropdown-item" href="#">Action</a>
+                        <a class="dropdown-item" href="#">Another action</a>
+                        <div class="dropdown-divider"></div>
+                        <a class="dropdown-item" href="#">Something else here</a>
+                    </div>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link disabled text-white" href="#">Disabled</a>
+                </li>
+            </ul>
+            <form class="form-inline my-2 my-lg-0">
+                <input class="form-control mr-sm-2" type="search" placeholder="Search" aria-label="Search">
+                <button class="btn btn-outline-light my-2 my-sm-0" type="submit">Search</button>
+            </form>
+        </div>
+    </nav>
+
+    <!-- ✅ Blog Section -->
+    <div class="container mt-5">
+        <div class="col-md-10 justify-content-center">
+            {% for blog in object_list %}
+            <div class="row-md-4 mb-4">
+                <div class="card" style="width: 100%;">
+                    <img class="card-img-top" src="{{ blog.image.url }}" alt="{{ blog.title }}">
+                    <div class="card-body">
+                        <h5 class="card-title">{{ blog.title }}</h5>
+                        <p class="card-text">{{ blog.description|truncatewords:50}}</p>
+                        <a href="{% url 'blog_detail' blog.pk %}" class="btn btn-primary">ReadMore...</a>
+                        <div class="card-footer">
+                            <div class="d-flex justify-content-between">
+                                <button class="btn btn-outline-success"><i class="fa-solid fa-heart"></i></button>
+                                <button class="btn btn-outline-success" type="button" {% if user.is_authenticated %}
+                                    data-bs-toggle="offcanvas" data-bs-target="#offcanvasBottom"
+                                    onclick="openComment({{blog.id}})" {% else %}
+                                    onclick="alert('⚠️ Please login first to comment!');" {% endif %}>
+                                    <i class="fa-solid fa-comments"></i>  
+                                    <span class="badge bg-secondary">{{ blog.comments.count }}</span>
+                                </button>
+                                <button class="btn btn-outline-success"><i
+                                        class="fa-solid fa-share-from-square"></i></button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <div aria-label="Page navigation example">
+        <ul class="pagination justify-content-center">
+
+            {%if page_obj.has_previous %}
+            <li class="page-item">
+                <a class="page-link" href="?page=1">First</a>
+            </li>
+            <li class="page-item">
+                <a class="page-link" href="?page={{page_obj.previous_page_number}}" aria-label="Previous">
+                    <span aria-hidden="true">&laquo;</span>
+                </a>
+            </li>
+            {% endif %}
+
+            <!-- <li class="page-item"><a class="page-link" href="?page={{page_obj.number}} {{page_obj.paginator.num_pages}}"></a></li>
+            <li class="page-item"><a class="page-link" href="?page=2">2</a></li>
+            <li class="page-item"><a class="page-link" href="?page=3">3</a></li> -->
+
+            {% for num in page_obj.paginator.page_range %}
+            {% if num == page_obj.number %}
+            <li class="page-item">
+                <span class="page-link">{{ num }}</span>
+            </li>
+            {% else %}
+            <li class="page-item">
+                <a class="page-link" href="?page={{ num }}">{{ num }}</a>
+            </li>
+            {% endif %}
+            {% endfor %}
+
+            {%if page_obj.has_next%}
+            <li class="page-item">
+                <a class="page-link" href="?page={{page_obj.next_page_number}}" aria-label="Next">
+                    <span aria-hidden="true">&raquo;</span>
+                </a>
+            </li>
+            <li class="page-item">
+                <a class="page-link" href="?page={{page_obj.paginator.num_pages}}">Last</a>
+            </li>
+            {% endif %}
+        </ul>
+    </div>
+
+
+    <div class="offcanvas offcanvas-bottom" tabindex="-1" id="offcanvasBottom" aria-labelledby="offcanvasBottomLabel">
+        <div class="offcanvas-header">
+            <h5 class="offcanvas-title" id="offcanvasBottomLabel">Comment </h5>
+            <button type="button" class="btn-close text-reset" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+        </div>
+        <div class="offcanvas-body small d-flex flex-column p-0" style="height: 100%;">
+            <div id="comment_list" class="flex-grow-1 overflow-auto p-3" style="background-color: #f8f9fa;">
+                {% block comment %}{% endblock %}
+            </div>
+            <div class="comment-box d-flex p-2 border-top bg-white">
+                <input type="hidden" value="" id="blog">
+                <input type="text" class="form-control mr-2" placeholder="Reply to post @" name="comment" id="comment">
+                <button class="btn btn-success" onclick="submitcomment()">
+                    <i class="fa-solid fa-paper-plane"></i>
+                </button>
+            </div>
+        </div>
+
+    </div>
+
+    <form style="display: none;">
+        {% csrf_token %}
+    </form>
+
+
+    <!-- ✅ Footer -->
+    <!-- ✅ Updated Footer -->
+    <footer class="mt-5 text-center text-white py-4" style="background: linear-gradient(to right, #1a1a40, #004e92);">
+        <div class="container">
+            <p class="mb-0" style="font-size: 16px;">&copy; 2025 Mainak Koley — All rights reserved.</p>
+            <p class="mb-0" style="font-size: 14px;">Built with ❤️ using Django & Bootstrap</p>
+        </div>
+    </footer>
+
+
+    <!-- ✅ Bootstrap JS -->
+    <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/js/v4-shims.min.js"
+        integrity="sha512-Ny27nj/CA4kOUa/2b2bhjr8YiJ+OfttH2314Wg8drWh4z9JqGO1PVEqPvo/kM+PjN5UEY4gFxo+ADkhXoGiaSg=="
+        crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/js/bootstrap.bundle.min.js"
+        integrity="sha384-MrcW6ZMFYlzcLA8Nl+NtUVF0sA7MsXsP1UyJoMp4YLEuNSfAP+JcXn/tWtIaxVXM"
+        crossorigin="anonymous"></script>
+
+    <script>
+
+        let currentBlogId = null;
+        let pollingInterval = null;
+
+        function openComment(id) {
+            currentBlogId = id;
+            document.getElementById('blog').value = id;
+            loadComments(id);
+
+            // Clear existing polling
+            if (pollingInterval) {
+                clearInterval(pollingInterval);
+            }
+
+            // Start polling every 3 seconds
+            pollingInterval = setInterval(() => {
+                loadComments(currentBlogId);
+            }, 3000);
+        }
+
+        function loadComments(blogId) {
+            fetch(`/comments/${blogId}/`)
+                .then(response => response.text())
+                .then(data => {
+                    const commentBox = document.getElementById('comment_list'); // ✅ fixed
+                    commentBox.innerHTML = data;
+                })
+                .catch(err => console.error("Error loading comments:", err));
+        }
+
+
+        function submitcomment() {
+            const csrftoken = document.querySelector('[name=csrfmiddlewaretoken]').value;
+            const api = window.location.origin + '/submit_comment/';
+            blog = document.getElementById('blog').value;
+            comment = document.getElementById('comment').value;
+
+            const formdata = new FormData();
+            formdata.append('blog', blog)
+            formdata.append('comment', comment)
+            fetch(api, {
+                method: 'POST',
+                headers: {
+                    'X-CSRFToken': csrftoken,
+                },
+                body: formdata
+            }).then((resp) => {
+
+                return resp.text()
+            }).then((data) => {
+                comment = document.getElementById('comment').value = ''
+
+                Toastify({
+                    text: data,
+                    newWindow: false,
+                    close: true,
+                    gravity: "top",
+                    position: "right",
+                    style: {
+                        background: "#4CAF50",
+                    },
+                }).showToast()
+
+                openComment(blog);
+            })
+                .catch((error) => {
+                    console.error("Comment submit failed:", error);
+                });
+        }
+    </script>
+</body>
+
+</html>
